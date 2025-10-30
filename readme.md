@@ -20,7 +20,7 @@ paramName? - необязательный параметр, то есть мож
 1. **Identifiable** — контракт для сущностей с идентификатором.
 
     * Назначение: единый доступ к `long id`.
-    * Использование: любая доменная сущность (например, Slot, Order, User) должна его реализовывать.
+    * Использование: любая доменная сущность (например, SlotStatus, OrderStatus, User) должна его реализовывать.
 
 2. **Validatable** — контракт валидации.
 
@@ -51,10 +51,10 @@ paramName? - необязательный параметр, то есть мож
 Опишите следующие сущности и связи:
 
 * **User** (покупатель): `id`, `email`, `fullName`, `createdAt`, `promoCode?`.
-* **Slot** (временное окно): `id`, `startAt`, `endAt`, `basePriceCents`, `status` (ENUM
+* **SlotStatus** (временное окно): `id`, `startAt`, `endAt`, `basePriceCents`, `status` (ENUM
   AVAILABLE/BOOKED).
     * Валидация: `startAt < endAt`, .
-* **Order** (заказ на слот): `id`, `userId`, `slotId`, `createdAt`, `priceCents`, `status` (ENUM
+* **OrderStatus** (заказ на слот): `id`, `userId`, `slotId`, `createdAt`, `basePriceCents`, `status` (ENUM
   CREATED/PAID/CANCELLED).
 
 Каждая сущность должна:
@@ -69,9 +69,9 @@ paramName? - необязательный параметр, то есть мож
 
 Опишите сервис бронирования с интерфейсом (например, `SlotBookingService`) и такими операциями:
 
-1. **bookSlot(userId, slotId)** — оформить бронирование (BOOKED) и создать Order.
+1. **bookSlot(userId, slotId)** — оформить бронирование (BOOKED) и создать OrderStatus.
     * Рассчитать цену через `SlotPricing`.
-    * Вернуть Order со статусом CREATED.
+    * Вернуть OrderStatus со статусом CREATED.
 
 2. **cancelOrder(orderId)** — отменить заказ.
     * Вернуть слот в доступное состояние.
@@ -83,9 +83,9 @@ paramName? - необязательный параметр, то есть мож
 Реализуйте эти проверки:
 
 * **User**: `email` не пустой и содержит `@`; `fullName` не короче N символов; `createdAt <= now`.
-* **Slot**: `startAt < endAt` (оба в миллисекундах UNIX),`basePriceCents >= 0`.
+* **SlotStatus**: `startAt < endAt` (оба в миллисекундах UNIX),`basePriceCents >= 0`.
   Периоды слотов одного дня не должны перекрываться (обоснуйте выбранную стратегию проверки).
-* **Order**: `userId` и `slotId` существуют; `createdAt <= now`; `priceCents >= 0`.
+* **OrderStatus**: `userId` и `slotId` существуют; `createdAt <= now`; `basePriceCents >= 0`.
 * **Операции**: запрет ретроспективного бронирования — нельзя удерживать/бронировать слоты, которые уже начались или
   прошли.
 
@@ -105,4 +105,4 @@ paramName? - необязательный параметр, то есть мож
 * Начните с интерфейсов: **что обещает тип**, а не как устроен.
 * Большие проверки разбейте на маленькие статические утилиты
 * Для времени придерживайтесь одной политики: **храним в UTC в миллисекундах**
-* Цена — целые копейки (`priceCents`).
+* Цена — целые копейки (`basePriceCents`).
