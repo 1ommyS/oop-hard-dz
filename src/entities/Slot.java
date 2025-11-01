@@ -1,11 +1,12 @@
 package entities;
 
 import contracts.Identifiable;
+import contracts.SlotPricing;
 import contracts.Validatable;
 import helpers.IdGenerator;
 import validation.EntityValidator;
 
-public class Slot implements Identifiable, Validatable {
+public class Slot implements Identifiable, Validatable, SlotPricing {
     private static final int DISCOUNT_FACTOR = 2;
     private long startAt;
     private long endAt;
@@ -16,6 +17,14 @@ public class Slot implements Identifiable, Validatable {
     public enum Status {
         AVAILABLE,
         BOOKED
+    }
+
+    public long getStartAt() {
+        return startAt;
+    }
+
+    public long getEndAt() {
+        return endAt;
     }
 
     public void setStartAt(long startAt) {
@@ -32,10 +41,22 @@ public class Slot implements Identifiable, Validatable {
 
     public int slotPricing(boolean hasPromoCode) {
       if (hasPromoCode) {
-          return basePriceCents /= DISCOUNT_FACTOR;
+          return calculatePrice();
       }
-      return basePriceCents;
+      return calculatePriceWithPromo();
    }
+
+    @Override
+    public int calculatePrice() {
+        int price = basePriceCents;
+        return price;
+    }
+
+    @Override
+    public int calculatePriceWithPromo() {
+        int price = basePriceCents / DISCOUNT_FACTOR;
+        return price;
+    }
 
     @Override
     public boolean isValid() {

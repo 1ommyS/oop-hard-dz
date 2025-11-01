@@ -4,6 +4,9 @@ import contracts.Identifiable;
 import contracts.SlotBookingService;
 import entities.*;
 import exceptions.service.ex.EntityNotFoundException;
+import exceptions.service.ex.SlotOverlapException;
+import helpers.DataFormatter;
+
 import java.util.Arrays;
 
 public class SlotBookingServiceImpl implements SlotBookingService {
@@ -27,6 +30,18 @@ public class SlotBookingServiceImpl implements SlotBookingService {
     public void cancelOrder(long orderId) {
         Order targetOrder = (Order) findById(orders, orderId);
         targetOrder.setStatus(Order.Status.CANCELLED);
+    }
+
+    @Override
+    public boolean isTimeAvailable(long startAt, long endAt) {
+        for (Slot slot : slots) {
+            if (extractSlotDate(slot.getStartAt()).equals(extractSlotDate(startAt))) {
+                if (!hasNoTimeOverlap(slot, startAt, endAt)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     // Вспомогательные методы:
@@ -54,10 +69,32 @@ public class SlotBookingServiceImpl implements SlotBookingService {
         return order;
     }
 
+    private Slot createSlot(long startAt, long endAt) {
+        if (this.isTimeAvailable(startAt, endAt)) {
+            Slot slot = new Slot();
+            slot.setStartAt(startAt);
+            slot.setEndAt(endAt);
+            return slot;
+        }
+        throw new SlotOverlapException();
+    }
+
     private void addOrder(Order order) {
         if (ordersSize == orders.length) {
             orders = Arrays.copyOf(orders, ordersSize + START_LENGTH);
         }
         orders[ordersSize++] = order;
+    }
+
+    // проверяет пересечения по времени у двух слотов
+    private boolean hasNoTimeOverlap(Slot slot, long startAt, long endAt) {
+        return endAt <= slot.getStartAt() ||
+               startAt >= slot.getEndAt();
+    }
+
+    // возвращает подстраку: год-мес-день
+    private String extractSlotDate(long startAt) {
+        String dateTimeSlot = DataFormatter.formatDate(startAt);
+        return dateTimeSlot.substring(0, dateTimeSlot.indexOf('T'));
     }
 }

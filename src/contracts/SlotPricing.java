@@ -1,6 +1,6 @@
 package contracts;
 
 public interface SlotPricing {
-    public void calculatePrice();
-    public void calculatePriceWithPromo();
+    public int calculatePrice();
+    public int calculatePriceWithPromo();
 }
